@@ -1,0 +1,26 @@
+{
+  "combo": "CNN_LSTM_lstm_only",
+  "model": "CNN_LSTM",
+  "ablation": "lstm_only",
+  "actual_model": "CNN_LSTM_ablation_lstm_only",
+  "test_loss": 0.9559534055467358,
+  "test_acc": 0.9029229578010066,
+  "test_f1": 0.9100806450544259,
+  "n_classes": 10,
+  "present_label_count": 10,
+  "train_count": 48213,
+  "val_count": 10332,
+  "test_count": 10332,
+  "label_map": {
+    "F450": 0,
+    "Heli": 1,
+    "Hexa": 2,
+    "M100": 3,
+    "Mavic": 4,
+    "P4P": 5,
+    "Parrot": 6,
+    "Walkera": 7,
+    "Y600": 8,
+    "battery": 9
+  }
+}

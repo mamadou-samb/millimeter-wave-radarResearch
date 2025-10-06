@@ -1,0 +1,14 @@
+# 1. Preprocess raw data
+python scripts/01_preprocess.py
+
+# 2. Generate spectrograms
+python scripts/02_generate_spectrograms.py
+
+# 3. Train CNN
+python scripts/03_train_cnn.py
+
+# 4. Evaluate
+python scripts/04_evaluate.py
+
+# 5. Visualize results
+python scripts/05_visualize.py

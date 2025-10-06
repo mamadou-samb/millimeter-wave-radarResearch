@@ -1,0 +1,26 @@
+{
+  "combo": "MLP_no_pe",
+  "model": "MLP",
+  "ablation": "no_pe",
+  "actual_model": "MLP_ablation_no_pe",
+  "test_loss": 3.3067813431117217,
+  "test_acc": 0.5767518389469609,
+  "test_f1": 0.5918048596282339,
+  "n_classes": 10,
+  "present_label_count": 10,
+  "train_count": 48213,
+  "val_count": 10332,
+  "test_count": 10332,
+  "label_map": {
+    "F450": 0,
+    "Heli": 1,
+    "Hexa": 2,
+    "M100": 3,
+    "Mavic": 4,
+    "P4P": 5,
+    "Parrot": 6,
+    "Walkera": 7,
+    "Y600": 8,
+    "battery": 9
+  }
+}
