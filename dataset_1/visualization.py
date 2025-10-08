@@ -1,89 +1,101 @@
 #!/usr/bin/env python3
 """
-visualize_rcs_dataset.py
+plot_rcs_signatures.py
 
+Visualize Radar Cross Section (RCS) patterns for drone classes
+from the Drone_RCS_Measurement_Dataset.
 
-# run like this : python visualize_rcs_dataset.py --csv "/Users/apple/Desktop/DroneDetectionMMware/data/datasets/Drone_RCS_Measurement_Dataset/F450.csv"
-
-Visualize Drone RCS measurements for research:
-"Simultaneous monitoring and identifying drone targets using millimeter-wave radar and a CNN"
-
-Example usage:
-    python visualize_rcs_dataset.py --csv "data/F450.csv"
+Usage:
+    python plot_rcs_signatures.py --data_dir "/path/to/Drone_RCS_Measurement_Dataset" --show
 """
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import argparse
 import os
+import glob
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import argparse
 
-def visualize_rcs(csv_path: str, out_dir: str = "plots"):
-    # Load the CSV file
-    df = pd.read_csv(csv_path)
-    if not set(["f[GHz]", "theta[deg]", "phi[deg]", "RCS[dB]"]).issubset(df.columns):
-        raise ValueError("CSV must contain columns: f[GHz], theta[deg], phi[deg], RCS[dB]")
+def load_data(data_dir):
+    """Load all CSV files and concatenate them into one DataFrame."""
+    data_dir = os.path.abspath(data_dir)
+    print(f"📂 Looking for CSVs in: {data_dir}")
 
-    os.makedirs(out_dir, exist_ok=True)
+    csv_files = sorted(glob.glob(os.path.join(data_dir, "*.csv")))
+    if not csv_files:
+        print("❌ No CSV files found!")
+        return None
 
-    # Extract unique frequencies and sort
-    freqs = np.sort(df["f[GHz]"].unique())
-    thetas = np.sort(df["theta[deg]"].unique())
+    print(f"✅ Found {len(csv_files)} CSV files:")
+    for f in csv_files:
+        print(f"   - {os.path.basename(f)}")
 
-    print(f"[INFO] Loaded {len(df)} samples")
-    print(f"[INFO] Frequencies: {freqs}")
-    print(f"[INFO] Theta range: {thetas[0]}° to {thetas[-1]}°")
+    dfs = []
+    for f in csv_files:
+        try:
+            df = pd.read_csv(f)
+            # Infer label from filename (e.g., "M100_HH.csv" -> "M100")
+            label = os.path.basename(f).split("_")[0]
+            df["label"] = label
+            dfs.append(df)
+        except Exception as e:
+            print(f"⚠️ Failed to read {f}: {e}")
 
-    # --------------------------------------------------------
-    # 1️⃣ Plot RCS vs theta for selected frequencies
-    # --------------------------------------------------------
-    plt.figure(figsize=(10, 6))
-    selected_freqs = freqs[:min(5, len(freqs))]  # up to 5 frequencies
-    for f in selected_freqs:
-        subset = df[df["f[GHz]"] == f]
-        plt.plot(subset["theta[deg]"], subset["RCS[dB]"], label=f"{f} GHz", lw=2)
+    df_all = pd.concat(dfs, ignore_index=True)
+    print(f"✅ Loaded {len(df_all)} total rows.")
+    print(f"🏷️ Labels found: {df_all['label'].unique().tolist()}")
+    print(f"📊 Columns: {list(df_all.columns)}")
 
-    plt.title("RCS vs. Angle for Selected Frequencies")
-    plt.xlabel("Theta [deg]")
-    plt.ylabel("RCS [dB]")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, "rcs_vs_angle.png"), dpi=300)
-    plt.show()
+    return df_all
 
-    # --------------------------------------------------------
-    # 2️⃣ Build 2D RCS "image" (Frequency vs Theta)
-    # --------------------------------------------------------
-    pivot_df = df.pivot_table(
-        index="f[GHz]", columns="theta[deg]", values="RCS[dB]"
-    ).sort_index(ascending=True)
 
-    plt.figure(figsize=(10, 6))
-    im = plt.imshow(
-        pivot_df.values,
-        extent=[thetas.min(), thetas.max(), freqs.min(), freqs.max()],
-        aspect="auto",
-        origin="lower",
-        cmap="viridis"
-    )
-    plt.title("2D RCS Heatmap (Frequency vs. Theta)")
-    plt.xlabel("Theta [deg]")
-    plt.ylabel("Frequency [GHz]")
-    plt.colorbar(im, label="RCS [dB]")
-    plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, "rcs_heatmap.png"), dpi=300)
-    plt.show()
+def plot_rcs_vs_frequency(df, output_dir, show=False):
+    """Plot RCS vs frequency for each class."""
+    os.makedirs(output_dir, exist_ok=True)
 
-    print(f"[INFO] Saved visualizations to '{out_dir}/'")
+    freq_col = [c for c in df.columns if "f" in c or "Freq" in c][0]
+    rcs_col = [c for c in df.columns if "RCS" in c or "rcs" in c][0]
 
-# ------------------------------------------------------------
-# Entry point
-# ------------------------------------------------------------
+    for label in df["label"].unique():
+        subset = df[df["label"] == label]
+        if subset.empty:
+            continue
+
+        plt.figure(figsize=(8,5))
+        plt.plot(subset[freq_col], subset[rcs_col], ".", alpha=0.3, label=label)
+        plt.title(f"RCS vs Frequency — {label}")
+        plt.xlabel(freq_col)
+        plt.ylabel(rcs_col)
+        plt.legend()
+        plt.tight_layout()
+
+        save_path = os.path.join(output_dir, f"RCS_{label}.png")
+        plt.savefig(save_path, dpi=300)
+        if show:
+            plt.show()
+        plt.close()
+        print(f"💾 Saved: {save_path}")
+
+
+def main(args):
+    print("🚀 Starting RCS visualization...")
+    if not os.path.exists(args.data_dir):
+        print("❌ Dataset path not found!")
+        return
+
+    df = load_data(args.data_dir)
+    if df is None:
+        print("⚠️ No data loaded, exiting.")
+        return
+
+    output_dir = os.path.join(args.data_dir, "visuals")
+    plot_rcs_vs_frequency(df, output_dir, show=args.show)
+    print("✅ Done. Check your 'visuals' folder for generated plots.")
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Visualize Drone RCS dataset.")
-    parser.add_argument("--csv", type=str, required=True, help="Path to RCS CSV file")
-    parser.add_argument("--out", type=str, default="plots", help="Output folder for plots")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data_dir", required=True, help="Path to dataset folder")
+    parser.add_argument("--show", action="store_true", help="Display plots interactively")
     args = parser.parse_args()
-
-    visualize_rcs(args.csv, args.out)
+    main(args)

@@ -1,0 +1,26 @@
+{
+  "combo": "GRU",
+  "model": "GRU",
+  "ablation": "full",
+  "actual_model": "GRU",
+  "test_loss": 0.7341171342698599,
+  "test_acc": 0.8976964769647696,
+  "test_f1": 0.9050759650725162,
+  "n_classes": 10,
+  "present_label_count": 10,
+  "train_count": 48213,
+  "val_count": 10332,
+  "test_count": 10332,
+  "label_map": {
+    "F450": 0,
+    "Heli": 1,
+    "Hexa": 2,
+    "M100": 3,
+    "Mavic": 4,
+    "P4P": 5,
+    "Parrot": 6,
+    "Walkera": 7,
+    "Y600": 8,
+    "battery": 9
+  }
+}
